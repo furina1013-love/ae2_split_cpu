@@ -192,6 +192,30 @@ public final class LoopCoreManager {
         }
     }
 
+    /** 单个循环配方在一张订单里允许的最大执行次数；0 = 不限制。 */
+    public static long maxLoopCrafts() {
+        try {
+            return Math.max(0L, AE2SplitConfig.MAX_LOOP_CRAFTS.get());
+        } catch (RuntimeException e) {
+            return 0L;
+        }
+    }
+
+    /** 计划里是否有某个循环配方的执行次数超过 maxLoopCrafts。 */
+    public static boolean exceedsLoopLimit(@Nullable ICraftingPlan plan) {
+        long cap = maxLoopCrafts();
+        if (plan == null || cap <= 0L) {
+            return false;
+        }
+        for (Map.Entry<IPatternDetails, Long> entry : plan.patternTimes().entrySet()) {
+            Long times = entry.getValue();
+            if (times != null && times > cap && analyze(entry.getKey()).isLoop()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 规划阶段是否允许出现循环配方（requireLoopCore=false 时无需循环核心）。 */
     public static boolean loopCraftingAllowed(@Nullable IGrid grid) {
         return !requireLoopCore() || gridHasLoopCore(grid);

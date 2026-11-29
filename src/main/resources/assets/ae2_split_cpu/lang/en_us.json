@@ -20,5 +20,7 @@
   "ae2_split_cpu.configuration.split.loopCoreStorageBytes": "Loop Core Storage Bytes",
   "ae2_split_cpu.configuration.split.loopCoreStorageBytes.tooltip": "Storage bytes provided by one Loop Core. Default 0: it is a gate, not storage; the CPU still needs a real storage unit. Set >0 only if you want a marker-only CPU to form.",
   "ae2_split_cpu.configuration.split.requireLoopCore": "Require Loop Core",
-  "ae2_split_cpu.configuration.split.requireLoopCore.tooltip": "When true, only a CPU containing a Loop Core may execute loop recipes; set false to allow any CPU."
+  "ae2_split_cpu.configuration.split.requireLoopCore.tooltip": "When true, only a CPU containing a Loop Core may execute loop recipes; set false to allow any CPU.",
+  "ae2_split_cpu.configuration.split.maxLoopCrafts": "Max Loop Crafts",
+  "ae2_split_cpu.configuration.split.maxLoopCrafts.tooltip": "Maximum executions of a single loop pattern per crafting order; larger orders are rejected, 0 disables the check."
 }

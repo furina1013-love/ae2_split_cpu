@@ -28,6 +28,8 @@ public final class AE2SplitConfig {
     public static final ModConfigSpec.IntValue LOOP_CORE_STORAGE;
     /** 执行循环配方是否必须由含循环核心的 CPU 执行。 */
     public static final ModConfigSpec.BooleanValue REQUIRE_LOOP_CORE;
+    /** 单个循环配方在一张订单里允许的最大执行次数；0 = 不限制。 */
+    public static final ModConfigSpec.IntValue MAX_LOOP_CRAFTS;
 
     public static final ModConfigSpec SPEC;
 
@@ -73,6 +75,11 @@ public final class AE2SplitConfig {
                 .comment("Require the executing CPU to contain a Loop Core before it may run loop recipes. / 执行循环配方是否要求目标 CPU 内含有循环核心。")
                 .translation("ae2_split_cpu.configuration.split.requireLoopCore")
                 .define("requireLoopCore", true);
+
+        MAX_LOOP_CRAFTS = BUILDER
+                .comment("Maximum executions of a single loop pattern per crafting order; 0 disables the check. / 单个循环配方在一张订单里允许的最大执行次数；0 表示不限制。")
+                .translation("ae2_split_cpu.configuration.split.maxLoopCrafts")
+                .defineInRange("maxLoopCrafts", 8192, 0, 1_000_000);
 
         BUILDER.pop();
         SPEC = BUILDER.build();

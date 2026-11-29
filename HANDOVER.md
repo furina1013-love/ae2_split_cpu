@@ -1,14 +1,15 @@
 # 交接文档 —— AE2 Split CPU
 
-> 给下一个接手的人 / 给未来的自己。最后更新：v1.2.5（2026-11）。
+> 给下一个接手的人 / 给未来的自己。最后更新：v1.2.6（2026-11）。
 > 项目：<https://github.com/furina1013-love/ae2_split_cpu>
-> 当前版本：**1.2.5**，双平台：MC 1.21.1 + NeoForge 21.1.x ／ MC 1.20.1 + Forge 47.x。
+> 当前版本：**1.2.6**，双平台：MC 1.21.1 + NeoForge 21.1.x ／ MC 1.20.1 + Forge 47.x。
 > 1.2.0 新增：分裂元件“有效 CPU”闪烁点、循环核心（自循环配方 `a+b=2a`）。
 > 1.2.1 修复：无种子时 `notRecursive` 放行导致规划阶段递归；Forge jar 元数据版本 1.2.0。
 > 1.2.2 修复：种子数量按“一次配方输入量”计算（如 2a+b=3a 需要 2 个 a），净亏 key 写毛产出。
 > 1.2.3 修复：循环核心“无法接入/连网”的观感与成型问题——注册闪烁点、默认 1 字节存储、1.21.1 右键升级配方。
 > 1.2.4 修复：配置界面汉化——为每个配置项设置 `translation` 键并在 lang 中补中英文名称/说明。
 > 1.2.5 调整：循环核心默认 0 字节（只做门槛）；新增 `requireLoopCore`；配置读取异常安全降级；1.20.1 升级/拆回交互。
+> 1.2.6 加固：CI 增加 `consistency`（共享源码/版本号/lang key 一致性）；新增 `maxLoopCrafts` 防止巨量循环订单。
 
 ---
 
@@ -98,6 +99,7 @@ ae2_split_cpu_1211/            ← 仓库根 = MC 1.21.1 / NeoForge 工程
 
 推送到 `main` 或任意 tag 会自动跑：
 
+- **前置**：`consistency` job 先跑 `python3 tools/check_sync.py`（共享源码 byte 一致、版本号统一、lang key 对齐），失败则 build 不启动
 - **矩阵**：`neoforge-1.21.1`（JDK 21，根目录）与 `forge-1.20.1`（JDK 17，`forge-1.20.1/`）
 - **AE2 编译期依赖**由 CI 自己从 CurseForge CDN 下载（`mediafilez.forgecdn.net`，无需鉴权），所以仓库里不需要也不允许提交 AE2 的 jar
 - 产物：每个平台的 `ci-dist/ae2-split-cpu-<版本>-<loader>.jar`，作为 **artifact** 上传（不再写入仓库里的 `dist/`）
@@ -199,6 +201,8 @@ pkill -x mihomo                                     # 停止
 - 只支持 **单配方直接自循环**；多配方环（`a→b→a`）仍无解，参考 Eco AE Extension 的 cycle solver。
 - 每个 key 每次下单只注入一次配方的输入量 → 同一循环串行执行；要提速得改 `LoopCoreManager.addLoopSeeds` 的种子数量与执行并发策略。
 - 循环配方带容器物品（桶等）时，`request` 里传 `null`，容器返还不会进模拟；这类配方别用循环核心。
+- **循环上限**：`maxLoopCrafts`（默认 8192，0=不限）按“单张订单里同一循环配方的执行次数”检查；超限在提交时返回 `INCOMPLETE_PLAN`，防止误下巨量循环单。
+- **CI 一致性**：`tools/check_sync.py` 校验两平台共享源码、版本号、lang key；`consistency` job 不通过则 build 不跑。
 
 ### 6.2 闪烁点（1.2.0）
 
@@ -253,7 +257,7 @@ pkill -x mihomo                                     # 停止
 
 ## 9. 待办
 
-1. 拿到**真正的 CurseForge API key**（`$2a$10$...`）→ 用 `tools/cf_upload.py` 或 GitHub Actions（runner 出口可通）建项目 + 传 1.2.5 两个 jar。
+1. 拿到**真正的 CurseForge API key**（`$2a$10$...`）→ 用 `tools/cf_upload.py` 或 GitHub Actions（runner 出口可通）建项目 + 传 1.2.6 两个 jar。
 2. mcmod 建条目：用 `docs/mcmod.md` + `cover/logo-256.png`。
 3. 旧存档兼容提示（modid 变更史：`ae2_split_cpu` → 1.1.0 的 `ae2-split-cpu` → 1.1.1 回到 `ae2_split_cpu`）已在 Release 里说明。
 4. 可选优化：CPU 监视器显示子 CPU、子 CPU 命名可配、`CHILDREN` 用弱引用清理。

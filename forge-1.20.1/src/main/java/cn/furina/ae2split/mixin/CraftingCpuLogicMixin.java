@@ -44,6 +44,11 @@ public abstract class CraftingCpuLogicMixin {
             if (seeds.isEmpty()) {
                 return;
             }
+            // 防止误下巨量循环订单：单配方执行次数超过上限直接拒绝。
+            if (LoopCoreManager.exceedsLoopLimit(plan)) {
+                cir.setReturnValue(CraftingSubmitResult.simpleError(CraftingSubmitErrorCode.INCOMPLETE_PLAN));
+                return;
+            }
             // 循环配方必须由含循环核心的 CPU 执行（可在配置里关闭该要求）。
             if (LoopCoreManager.requireLoopCore() && !LoopCoreManager.cpuHasLoopCore(this.cluster)) {
                 cir.setReturnValue(CraftingSubmitResult.simpleError(CraftingSubmitErrorCode.NO_SUITABLE_CPU_FOUND));

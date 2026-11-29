@@ -2,6 +2,11 @@
 
 所有版本的双平台 jar 在 GitHub Releases 页面：<https://github.com/furina1013-love/ae2_split_cpu/releases>
 
+## [1.2.6] - 2026-11-29
+
+### 稳定性与保护
+- 新增 CI `consistency` 任务：检查 1.21.1 与 1.20.1 的共享源码是否一致、版本号（gradle.properties / build.gradle / CHANGELOG / README）是否统一、`zh_cn` 与 `en_us` 的 lang key 是否对齐；不一致直接失败，避免再出现“只改了一边”的问题。
+- 新增 `maxLoopCrafts`（默认 8192，0 = 不限制）：单张订单里同一个循环配方的执行次数超过上限时拒绝提交，防止误下巨量循环单造成长时间/资源异常。
 ## [1.2.5] - 2026-11-29
 
 ### 循环核心语义修正（门槛而非存储）

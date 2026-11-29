@@ -10,7 +10,7 @@
 ![AE2](https://img.shields.io/badge/AE2-15.4.x%20%7C%2019.2.x-2E7CC4?style=flat-square)
 ![Build](https://github.com/furina1013-love/ae2_split_cpu/actions/workflows/build.yml/badge.svg)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
-![Release](https://img.shields.io/badge/Release-v1.2.5-success?style=flat-square)
+![Release](https://img.shields.io/badge/Release-v1.2.6-success?style=flat-square)
 
 [下载](https://github.com/furina1013-love/ae2_split_cpu/releases/latest) · [更新记录](CHANGELOG.md) · [配置](#配置) · [从源码构建](#从源码构建) · [原理](#实现原理)
 
@@ -57,8 +57,8 @@ AE2 终端 → CPU 状态页
 
 | 游戏版本 | 加载器 | 需要的 AE2 | 下载的 jar |
 |---|---|---|---|
-| **1.21.1** | NeoForge 21.1.x | AE2 **19.2.x** | `ae2-split-cpu-1.2.5-neoforge-1.21.1.jar` |
-| **1.20.1** | Forge 47.x | AE2 **15.4.x** | `ae2-split-cpu-1.2.5-forge-1.20.1.jar` |
+| **1.21.1** | NeoForge 21.1.x | AE2 **19.2.x** | `ae2-split-cpu-1.2.6-neoforge-1.21.1.jar` |
+| **1.20.1** | Forge 47.x | AE2 **15.4.x** | `ae2-split-cpu-1.2.6-forge-1.20.1.jar` |
 
 1. 按上表下载对应版本的 jar，丢进 `mods/` 文件夹
 2. 安装对应版本的 **Applied Energistics 2**（必须，模组不内置）
@@ -130,8 +130,7 @@ E R E        S = 分裂元件      (ae2_split_cpu:split_component)
              -> 1x 循环核心
 ```
 
-> 循环规划是网络级的：只要网络上有一台成型的、含循环核心的 CPU，该网络就能规划循环配方；
-> 任务由哪台 CPU 执行都可以（分裂 CPU 也可以）。
+> 规划阶段只要网络上有一台成型的、含循环核心的 CPU 就会放行；执行时 `requireLoopCore=true` 还要求**承接任务的 CPU** 本身含循环核心（分裂 CPU 会回查主 CPU），否则提交会被拒绝。
 
 ## 配置
 
@@ -151,6 +150,12 @@ E R E        S = 分裂元件      (ae2_split_cpu:split_component)
     fixedParallel = 1
     # 任何方案下子 CPU 的并行下限
     minParallel = 1
+    # 循环核心自带的存储字节（0 = 纯标记，门槛而非存储）
+    loopCoreStorageBytes = 0
+    # 执行循环配方是否要求目标 CPU 含循环核心
+    requireLoopCore = true
+    # 单个循环配方在一张订单里的最大执行次数（0 = 不限制）
+    maxLoopCrafts = 8192
 ```
 
 | 配置项 | 默认 | 说明 |
@@ -161,7 +166,9 @@ E R E        S = 分裂元件      (ae2_split_cpu:split_component)
 | `parallelScheme` | `EQUAL` | 并行分配方案 |
 | `fixedParallel` | `1` | FIXED 方案的固定并行 |
 | `minParallel` | `1` | 任何方案的并行下限 |
-| `loopCoreStorageBytes` | `1` | 每个循环核心自带的存储字节；0 = 纯标记（需配合 storage 才能成型） |
+| `loopCoreStorageBytes` | `0` | 每个循环核心自带的存储字节；0 = 纯标记（需配合 storage 才能成型） |
+| `requireLoopCore` | `true` | 执行循环配方是否要求承接任务的 CPU 含循环核心 |
+| `maxLoopCrafts` | `8192` | 单订单内同一循环配方的最大执行次数，0 = 不限制 |
 
 > 游戏内配置界面（NeoForge 自带 / Forge 的配置屏）已补中英文翻译键：中文客户端会直接显示中文名称与说明，不需要打开 TOML 才能看到。
 
@@ -196,7 +203,7 @@ E R E        S = 分裂元件      (ae2_split_cpu:split_component)
 #    b. 或构建时传路径：-Pae2Jar=/path/to/appliedenergistics2-19.2.19.jar
 # 2) 构建
 ./gradlew build
-# 产物：build/libs/ae2-split-cpu-1.2.5.jar
+# 产物：build/libs/ae2-split-cpu-1.2.6.jar
 ```
 
 不想自己编译？直接用 [Releases](https://github.com/furina1013-love/ae2_split_cpu/releases/latest) 里的 jar。
